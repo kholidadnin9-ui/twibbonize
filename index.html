@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Twibbon Maker - Buat Twibbon Mudah</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 30px;
+        }
+        
+        .editor-section {
+            flex: 1 1 500px;
+            padding: 20px;
+        }
+        
+        .twibbon-gallery {
+            flex: 1 1 300px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-left: 20px;
+        }
+        
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            border: 3px dashed #ddd;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #f8f9fa;
+        }
+        
+        #canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            cursor: crosshair;
+        }
+        
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .control-group label {
+            flex: 1;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .control-group input, .control-group button {
+            flex: 2;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-size: 1rem;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(17, 153, 142, 0.4);
+        }
+        
+        .twibbon-gallery h2 {
+            margin-bottom: 20px;
+            color: #333;
+            text-align: center;
+        }
+        
+        .twibbon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 15px;
+        }
+        
+        .twibbon-item {
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .twibbon-item:hover {
+            transform: scale(1.05);
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .twibbon-item.active {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+        
+        .twibbon-item img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .twibbon-item .label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 5px;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+        
+        .upload-area {
+            border: 3px dashed #ddd;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+        
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+        
+        .upload-area i {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .upload-area h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .upload-area p {
+            color: #666;
+        }
+        
+        #fileInput {
+            display: none;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(150%);
+            transition: transform 0.3s;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            border-left: 5px solid #38ef7d;
+        }
+        
+        .notification.error {
+            border-left: 5px solid #ff6b6b;
+        }
+        
+        .notification.info {
+            border-left: 5px solid #667eea;
+        }
+        
+        .notification i {
+            font-size: 1.2rem;
+        }
+        
+        .notification.success i {
+            color: #38ef7d;
+        }
+        
+        .notification.error i {
+            color: #ff6b6b;
+        }
+        
+        .notification.info i {
+            color: #667eea;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .twibbon-gallery {
+                margin-left: 0;
+                margin-top: 20px;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-magic"></i> Twibbon Maker</h1>
+            <p>Buat twibbon keren untuk foto profilmu dengan mudah dan cepat!</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="editor-section">
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Upload Foto Kamu</h3>
+                    <p>Drag & drop atau klik untuk memilih foto</p>
+                    <input type="file" id="fileInput" accept="image/*">
+                </div>
+                
+                <div class="canvas-container">
+                    <canvas id="canvas" width="500" height="500"></canvas>
+                </div>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label>Ukuran Twibbon:</label>
+                        <input type="range" id="scaleSlider" min="0.5" max="2" step="0.1" value="1">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>Transparansi:</label>
+                        <input type="range" id="opacitySlider" min="0.1" max="1" step="0.1" value="1">
+                    </div>
+                    
+                    <div class="control-group">
+                        <button class="btn btn-primary" id="resetBtn">
+                            <i class="fas fa-redo"></i> Reset Posisi
+                        </button>
+                        <button class="btn btn-success" id="downloadBtn">
+                            <i class="fas fa-download"></i> Download Twibbon
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="twibbon-gallery">
+                <h2><i class="fas fa-images"></i> Pilih Twibbon</h2>
+                <div class="twibbon-grid" id="twibbonGrid">
+                    <!-- Twibbon items will be added here -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">
+        <i class="fas fa-info-circle"></i>
+        <span id="notificationText">Notifikasi</span>
+    </div>
+    
+    <script>
+        // DOM Elements
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const fileInput = document.getElementById('fileInput');
+        const uploadArea = document.getElementById('uploadArea');
+        const scaleSlider = document.getElementById('scaleSlider');
+        const opacitySlider = document.getElementById('opacitySlider');
+        const resetBtn = document.getElementById('resetBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const twibbonGrid = document.getElementById('twibbonGrid');
+        const notification = document.getElementById('notification');
+        const notificationText = document.getElementById('notificationText');
+        
+        // State
+        let userImage = null;
+        let twibbonImage = null;
+        let twibbonScale = 1;
+        let twibbonOpacity = 1;
+        let twibbonX = 0;
+        let twibbonY = 0;
+        let isDragging = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        
+        // Twibbon data (using placeholder images)
+        const twibbons = [
+            { id: 1, name: "HUT RI", url: "https://i.imgur.com/7k0Jz9f.png" },
+            { id: 2, name: "Natal", url: "https://i.imgur.com/5v0Yv2f.png" },
+            { id: 3, name: "Idul Fitri", url: "https://i.imgur.com/3k0Jz9f.png" },
+            { id: 4, name: "Tahun Baru", url: "https://i.imgur.com/8k0Jz9f.png" },
+            { id: 5, name: "Valentine", url: "https://i.imgur.com/9k0Jz9f.png" },
+            { id: 6, name: "Kemerdekaan", url: "https://i.imgur.com/10k0Jz9f.png" }
+        ];
+        
+        // Initialize
+        function init() {
+            setupEventListeners();
+            renderTwibbonGallery();
+            drawCanvas();
+        }
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // File upload
+            uploadArea.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', handleFileSelect);
+            
+            // Drag and drop
+            uploadArea.addEventListener('dragover', handleDragOver);
+            uploadArea.addEventListener('dragleave', handleDragLeave);
+            uploadArea.addEventListener('drop', handleDrop);
+            
+            // Canvas interactions
+            canvas.addEventListener('mousedown', handleMouseDown);
+            canvas.addEventListener('mousemove', handleMouseMove);
+            canvas.addEventListener('mouseup', handleMouseUp);
+            canvas.addEventListener('mouseleave', handleMouseUp);
+            
+            // Touch events for mobile
+            canvas.addEventListener('touchstart', handleTouchStart);
+            canvas.addEventListener('touchmove', handleTouchMove);
+            canvas.addEventListener('touchend', handleTouchEnd);
+            
+            // Controls
+            scaleSlider.addEventListener('input', handleScaleChange);
+            opacitySlider.addEventListener('input', handleOpacityChange);
+            resetBtn.addEventListener('click', resetTwibbonPosition);
+            downloadBtn.addEventListener('click', downloadImage);
+        }
+        
+        // Render twibbon gallery
+        function renderTwibbonGallery() {
+            twibbonGrid.innerHTML = '';
+            
+            twibbons.forEach(twibbon => {
+                const item = document.createElement('div');
+                item.className = 'twibbon-item';
+                item.dataset.id = twibbon.id;
+                
+                item.innerHTML = `
+                    <img src="${twibbon.url}" alt="${twibbon.name}">
+                    <div class="label">${twibbon.name}</div>
+                `;
+                
+                item.addEventListener('click', () => selectTwibbon(twibbon));
+                twibbonGrid.appendChild(item);
+            });
+        }
+        
+        // Select twibbon
+        function selectTwibbon(twibbon) {
+            // Update active state
+            document.querySelectorAll('.twibbon-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector([data-id="${twibbon.id}"]).classList.add('active');
+            
+            // Load twibbon image
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = function() {
+                twibbonImage = img;
+                resetTwibbonPosition();
+                drawCanvas();
+                showNotification('Twibbon berhasil dipilih!', 'success');
+            };
+            img.onerror = function() {
+                showNotification('Gagal memuat twibbon!', 'error');
+            };
+            img.src = twibbon.url;
+        }
+        
+        // Handle file selection
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file && file.type.match('image.*')) {
+                loadImage(file);
+            } else {
+                showNotification('Silakan pilih file gambar!', 'error');
+            }
+        }
+        
+        // Handle drag and drop
+        function handleDragOver(e) {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        }
+        
+        function handleDragLeave(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+        }
+        
+        function handleDrop(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.match('image.*')) {
+                loadImage(file);
+            } else {
+                showNotification('Silakan drop file gambar!', 'error');
+            }
+        }
+        
+        // Load image
+        function loadImage(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    userImage = img;
+                    drawCanvas();
+                    showNotification('Foto berhasil diupload!', 'success');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        // Draw canvas
+        function drawCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw background
+            ctx.fillStyle = '#f0f0f0';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw user image
+            if (userImage) {
+                // Calculate aspect ratio
+                const imgRatio = userImage.width / userImage.height;
+                const canvasRatio = canvas.width / canvas.height;
+                
+                let drawWidth, drawHeight, offsetX, offsetY;
+                
+                if (imgRatio > canvasRatio) {
+                    drawWidth = canvas.width;
+                    drawHeight = canvas.width / imgRatio;
+                    offsetX = 0;
+                    offsetY = (canvas.height - drawHeight) / 2;
+                } else {
+                    drawHeight = canvas.height;
+                    drawWidth = canvas.height * imgRatio;
+                    offsetX = (canvas.width - drawWidth) / 2;
+                    offsetY = 0;
+                }
+                
+                ctx.drawImage(userImage, offsetX, offsetY, drawWidth, drawHeight);
+            }
+            
+            // Draw twibbon
+            if (twibbonImage) {
+                ctx.save();
+                ctx.globalAlpha = twibbonOpacity;
+                
+                const scaledWidth = twibbonImage.width * twibbonScale;
+                const scaledHeight = twibbonImage.height * twibbonScale;
+                
+                ctx.drawImage(
+                    twibbonImage, 
+                    twibbonX, 
+                    twibbonY, 
+                    scaledWidth, 
+                    scaledHeight
+                );
+                
+                ctx.restore();
+            }
+        }
+        
+        // Handle mouse events for dragging
+        function handleMouseDown(e) {
+            if (!twibbonImage) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            // Check if click is within twibbon bounds
+            const scaledWidth = twibbonImage.width * twibbonScale;
+            const scaledHeight = twibbonImage.height * twibbonScale;
+            
+            if (x >= twibbonX && x <= twibbonX + scaledWidth &&
+                y >= twibbonY && y <= twibbonY + scaledHeight) {
+                isDragging = true;
+                dragStartX = x - twibbonX;
+                dragStartY = y - twibbonY;
+                canvas.style.cursor = 'grabbing';
+            }
+        }
+        
+        function handleMouseMove(e) {
+            if (!isDragging) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            twibbonX = x - dragStartX;
+            twibbonY = y - dragStartY;
+            
+            drawCanvas();
+        }
+        
+        function handleMouseUp() {
+            isDragging = false;
+            canvas.style.cursor = 'crosshair';
+        }
+        
+        // Handle touch events
+        function handleTouchStart(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent('mousedown', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            canvas.dispatchEvent(mouseEvent);
+        }
+        
+        function handleTouchMove(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent('mousemove', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            canvas.dispatchEvent(mouseEvent);
+        }
+        
+        function handleTouchEnd(e) {
+            e.preventDefault();
+            const mouseEvent = new MouseEvent('mouseup', {});
+            canvas.dispatchEvent(mouseEvent);
+        }
+        
+        // Handle control changes
+        function handleScaleChange(e) {
+            twibbonScale = parseFloat(e.target.value);
+            drawCanvas();
+        }
+        
+        function handleOpacityChange(e) {
+            twibbonOpacity = parseFloat(e.target.value);
+            drawCanvas();
+        }
+        
+        // Reset twibbon position
+        function resetTwibbonPosition() {
+            if (!twibbonImage) return;
+            
+            twibbonScale = 1;
+            twibbonOpacity = 1;
+            twibbonX = (canvas.width - twibbonImage.width) / 2;
+            twibbonY = (canvas.height - twibbonImage.height) / 2;
+            
+            scaleSlider.value = 1;
+            opacitySlider.value = 1;
+            
+            drawCanvas();
+        }
+        
+        // Download image
+        function downloadImage() {
+            if (!userImage) {
+                showNotification('Silakan upload foto terlebih dahulu!', 'error');
+                return;
+            }
+            
+            if (!twibbonImage) {
+                showNotification('Silakan pilih twibbon terlebih dahulu!', 'error');
+                return;
+            }
+            
+            const link = document.createElement('a');
+            link.download = 'twibbon.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            
+            showNotification('Twibbon berhasil diunduh!', 'success');
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'info') {
+            notificationText.textContent = message;
+            notification.className = notification ${type};
+            
+            // Update icon based on type
+            const icon = notification.querySelector('i');
+            if (type === 'success') {
+                icon.className = 'fas fa-check-circle';
+            } else if (type === 'error') {
+                icon.className = 'fas fa-exclamation-circle';
+            } else {
+                icon.className = 'fas fa-info-circle';
+            }
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Initialize the app
+        init();
+    </script>
+</body>
+</html>
